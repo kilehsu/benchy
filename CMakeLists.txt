@@ -14,16 +14,18 @@ FetchContent_Declare(
 set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(benchmark)
 
-add_library(benchy_engine INTERFACE)
+add_library(benchy_engine STATIC)
 
 target_sources(benchy_engine
-    INTERFACE
+    PRIVATE
+        src/engine.cpp
+    PUBLIC
         FILE_SET HEADERS
         BASE_DIRS include
         FILES include/benchy/engine.hpp
 )
 
-target_link_libraries(benchy_engine INTERFACE
+target_link_libraries(benchy_engine PUBLIC
     benchmark::benchmark
 )
 

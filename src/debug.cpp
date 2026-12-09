@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <numeric>
 #include <random>
+#include <string>
+#include <utility>
 #include <vector>
 
 constexpr unsigned int seed = 42;
@@ -31,18 +33,9 @@ int get_ptr_total(const auto& vec) {
 }
 
 int main(int argc, char** argv) {
-    auto vec = generate_vector(2048);
-    auto get_total = [vec]() {
-        return std::accumulate(vec.begin(), vec.end(), 0);
-    };
-    auto get_total_void = [vec]() {
-        std::accumulate(vec.begin(), vec.end(), 0);
-    };
-
-    benchy::add(get_total);
-    benchy::add(get_total_void);
-    benchmark::Initialize(&argc, argv);
-    benchmark::RunSpecifiedBenchmarks();
-    benchmark::Shutdown();
+    benchy::add_range("generate_vector", generate_vector)
+        ->RangeMultiplier(2)
+        ->Range(1 << 10, 8 << 10);
+    benchy::run(&argc, argv);
     return 0;
 }
