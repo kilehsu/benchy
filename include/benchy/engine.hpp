@@ -49,6 +49,34 @@ auto add_range(std::string bench_name, Fn&& callable, Args&&... args) {
         });
 }
 
+template <typename SetupFn, typename Fn, typename... Args>
+    requires std::invocable<const std::decay_t<SetupFn>&,
+                            const std::int64_t&> &&
+             std::invocable<
+                 const std::decay_t<Fn>&,
+                 const std::decay_t<std::invoke_result_t<
+                     const std::decay_t<SetupFn>&, const std::int64_t&>&>,
+                 const std::decay_t<Args>&...>
+auto add_range_setup(std::string bench_name, SetupFn&& setup_callable,
+                     Fn&& callable, Args&&... args) {
+    return benchmark::RegisterBenchmark(
+        bench_name,
+        [setup = std::forward<SetupFn>(setup_callable),
+         fn = std::forward<Fn>(callable),
+         ... params = std::forward<Args>(args)](benchmark::State& state) {
+            auto setup_arg = std::invoke(setup, state.range(0));
+            for (auto _ : state) {
+                if constexpr (std::is_void_v<decltype(std::invoke(
+                                  fn, setup_arg, params...))>) {
+                    std::invoke(fn, setup_arg, params...);
+                } else {
+                    benchmark::DoNotOptimize(
+                        std::invoke(fn, setup_arg, params...));
+                }
+            }
+        });
+}
+
 void run();
 
 void run(int* argc, char** argv);

@@ -28,12 +28,20 @@ std::vector<int> generate_vector(std::size_t n) {
     return res;
 }
 
+int sum_vector_contiguous(const std::vector<int>& vec) {
+    return std::accumulate(vec.begin(), vec.end(), 0);
+}
+
 int get_ptr_total(const auto& vec) {
     return std::accumulate(vec.begin(), vec.end(), 0);
 }
 
 int main(int argc, char** argv) {
-    benchy::add_range("generate_vector", generate_vector)
+    // benchy::add_range("generate_vector", generate_vector)
+    //     ->RangeMultiplier(2)
+    //     ->Range(1 << 10, 8 << 10);
+    benchy::add_range_setup("sum_vector", generate_vector,
+                            sum_vector_contiguous)
         ->RangeMultiplier(2)
         ->Range(1 << 10, 8 << 10);
     benchy::run(&argc, argv);
